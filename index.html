@@ -1,0 +1,1327 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>متجر CD - إدارة الاشتراكات</title>
+
+  <!-- Arabic Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Export image -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --line:#e5e7eb;
+      --shadow:0 14px 34px rgba(2,6,23,.08);
+      --shadow2:0 22px 70px rgba(2,6,23,.18);
+      --brand:#111827;
+      --brand2:#0b1220;
+      --danger:#b00020;
+      --ok:#0b6b2b;
+      --bad:#8a0a2a;
+      --warn:#7a5600;
+      --chip-ok-bg:#e9f9ee;
+      --chip-ok-bd:#bfe8cb;
+      --chip-bad-bg:#ffe9ee;
+      --chip-bad-bd:#ffc2cf;
+      --chip-exp-bg:#fff4d6;
+      --chip-exp-bd:#ffd889;
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Cairo", system-ui, -apple-system, Segoe UI, Tahoma, Arial;
+      background:radial-gradient(1200px 600px at 10% -20%, rgba(59,130,246,.08), transparent 55%),
+                 radial-gradient(900px 500px at 110% 10%, rgba(16,185,129,.08), transparent 50%),
+                 var(--bg);
+      color:var(--text);
+    }
+    button, input, select{font-family:inherit}
+    .wrap{max-width:1260px;margin:0 auto;padding:16px}
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(10px);
+      background:linear-gradient(90deg, rgba(11,18,32,.96), rgba(17,24,39,.94));
+      color:#fff;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      box-shadow:0 10px 30px rgba(0,0,0,.12);
+    }
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px;min-width:280px}
+    .brandLogo{
+      width:46px;height:46px;border-radius:14px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.14);
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden;
+    }
+    .brandLogo img{width:100%;height:100%;object-fit:contain;background:#fff}
+    .brandTitle h1{margin:0;font-size:18px;line-height:1.2}
+    .brandTitle p{margin:2px 0 0;font-size:12px;opacity:.85}
+    .topActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .btn{
+      cursor:pointer;border:none;
+      border-radius:14px;
+      padding:10px 12px;
+      font-weight:900;
+      transition:transform .12s ease, opacity .12s ease, box-shadow .12s ease;
+      display:inline-flex;align-items:center;gap:8px;
+      user-select:none;
+    }
+    .btn:active{transform:scale(.98)}
+    .btnGhost{
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.16);
+      color:#fff;
+    }
+    .btnBase{background:#fff;border:1px solid var(--line);color:var(--text)}
+    .btnPrimary{background:var(--brand);color:#fff;border:1px solid rgba(255,255,255,.10)}
+    .btnDanger{background:var(--danger);color:#fff}
+    .btnOk{background:var(--ok);color:#fff}
+    .btnBad{background:var(--bad);color:#fff}
+    .pill{
+      font-size:12px;font-weight:900;
+      padding:6px 10px;border-radius:999px;
+      background:rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.18);
+      color:#fff;
+    }
+
+    /* Tabs */
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .tab{
+      padding:10px 14px;border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;color:var(--text);
+      font-weight:950; cursor:pointer;
+      box-shadow:0 8px 20px rgba(2,6,23,.06);
+    }
+    .tab.active{
+      background:linear-gradient(90deg, rgba(17,24,39,.95), rgba(11,18,32,.95));
+      color:#fff;
+      border-color:rgba(255,255,255,.08);
+    }
+
+    /* Layout blocks */
+    .grid{display:grid;grid-template-columns:repeat(4, 1fr);gap:14px;margin-top:14px;}
+    @media(max-width:1150px){ .grid{grid-template-columns:repeat(2,1fr)} }
+    @media(max-width:800px){ .grid{grid-template-columns:1fr} }
+
+    .cols2{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:14px;}
+    @media(max-width:1000px){ .cols2{grid-template-columns:1fr;} }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .cardHead{
+      padding:14px 14px 10px;
+      display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+      background:linear-gradient(180deg, rgba(15,23,42,.02), transparent);
+    }
+    .cardHead h2{margin:0;font-size:15px}
+    .cardHead .meta{margin-top:4px;color:var(--muted);font-size:12px}
+    .tag{
+      font-size:11px;font-weight:950;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      background:#fafafa;color:var(--muted);
+      white-space:nowrap;
+    }
+    .tagStar{color:#0b1220;background:var(--chip-exp-bg);border-color:var(--chip-exp-bd);}
+    .cardBody{padding:0 14px 14px}
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+    input, select{
+      width:100%;
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      outline:none;
+      background:#fff;
+    }
+    input:focus, select:focus{border-color:#94a3b8;box-shadow:0 0 0 4px rgba(148,163,184,.20)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media(max-width:800px){ .row{grid-template-columns:1fr} }
+    .cardFoot{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+    .panel{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panelTop{
+      padding:14px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      border-bottom:1px solid var(--line);
+      background:#fbfbfd;
+    }
+    .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .filters input{min-width:240px}
+    .filters select{min-width:180px}
+    @media(max-width:650px){ .filters input, .filters select{min-width:100%} }
+    .kpis{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px}
+    .kpis b{color:var(--text)}
+    .tableWrap{overflow:auto;max-height:65vh}
+    table{width:100%;border-collapse:separate;border-spacing:0}
+    th, td{
+      padding:12px 12px;
+      border-bottom:1px solid var(--line);
+      text-align:right;
+      font-size:13px;
+      vertical-align:top;
+    }
+    th{
+      background:#fafafa;
+      color:var(--muted);
+      font-size:12px;
+      position:sticky; top:120px; z-index:10;
+    }
+    tr:hover td{background:#fcfcff}
+    .nowrap{white-space:nowrap}
+    .chip{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:950;
+      border:1px solid var(--line);
+    }
+    .chipOk{background:var(--chip-ok-bg);color:var(--ok);border-color:var(--chip-ok-bd)}
+    .chipBad{background:var(--chip-bad-bg);color:var(--bad);border-color:var(--chip-bad-bd)}
+    .chipExp{background:var(--chip-exp-bg);color:var(--warn);border-color:var(--chip-exp-bd)}
+    .cellActions{display:flex;gap:8px;flex-wrap:wrap}
+    .btnMini{padding:8px 10px;border-radius:14px;font-size:12px;font-weight:950}
+
+    /* Active list */
+    .list{padding:10px 12px}
+    .item{
+      display:flex;gap:10px;align-items:flex-start;justify-content:space-between;
+      padding:10px 10px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:#fff;
+      margin-bottom:10px;
+    }
+    .item .left{display:flex;gap:10px;align-items:flex-start}
+    .avatar{
+      width:40px;height:40px;border-radius:14px;
+      background:linear-gradient(180deg, rgba(17,24,39,.10), rgba(17,24,39,.03));
+      border:1px solid var(--line);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:950;color:#111827;
+      flex:0 0 auto;
+    }
+    .item .name{font-weight:950}
+    .item .meta{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.6}
+    .item .right{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start}
+    .small{font-size:12px;color:var(--muted)}
+    .note{font-size:12px;color:var(--muted);line-height:1.8;margin-top:8px}
+
+    /* Toast */
+    .toast{
+      position:fixed;left:16px;bottom:16px;z-index:9999;
+      background:rgba(11,18,32,.96); color:#fff;
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:16px;
+      padding:12px 14px;
+      box-shadow:var(--shadow2);
+      display:none;
+      max-width:min(520px, 92vw);
+    }
+    .toast.show{display:block;animation:pop .16s ease}
+    .toast small{opacity:.85}
+    @keyframes pop{from{transform:translateY(6px);opacity:.6}to{transform:none;opacity:1}}
+
+    /* Modal */
+    .backdrop{
+      position:fixed;inset:0;z-index:10000;
+      background:rgba(2,6,23,.55);
+      display:none;align-items:center;justify-content:center;
+      padding:16px;
+    }
+    .backdrop.show{display:flex}
+    .modal{
+      width:min(900px, 100%);
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 30px 90px rgba(0,0,0,.25);
+    }
+    .modalHead{
+      padding:14px 16px;
+      background:#fbfbfd;
+      border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+    }
+    .modalHead h3{margin:0;font-size:14px}
+    .modalBody{padding:14px 16px}
+    .modalFoot{padding:14px 16px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
+    .logoPreview{
+      width:76px;height:76px;border-radius:18px;
+      border:1px solid var(--line);
+      background:#fff;
+      overflow:hidden;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .logoPreview img{width:100%;height:100%;object-fit:contain}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brandLogo" id="brandLogoBox" title="لوقو متجر CD">
+          <span style="font-weight:950;opacity:.8">CD</span>
+        </div>
+        <div class="brandTitle">
+          <h1>متجر CD - إدارة الاشتراكات</h1>
+          <p>Instagram: <b>8j_37</b> • WhatsApp: <b>07728257333</b></p>
+        </div>
+      </div>
+
+      <div class="topActions">
+        <span class="pill" id="saveState">✅ محفوظ</span>
+        <button class="btn btnGhost" id="openSettings">⚙️ الإعدادات</button>
+        <button class="btn btnGhost" id="exportCSV">📤 CSV</button>
+        <button class="btn btnGhost" id="backupJSON">🧾 JSON</button>
+        <button class="btn btnGhost" id="restoreJSON">📥 استيراد</button>
+        <button class="btn btnDanger" id="wipeAll">🗑️ حذف الكل</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="subs">الاشتراكات</button>
+    <button class="tab" data-tab="active">قائمة المشتركين (الفعّالين)</button>
+    <button class="tab" data-tab="book">دفتر الأسماء (مكاتبة)</button>
+  </div>
+
+  <!-- Subscriptions TAB -->
+  <section id="tab_subs">
+    <div class="grid" id="cards"></div>
+
+    <div class="panel" style="margin-top:14px">
+      <div class="panelTop">
+        <div class="filters">
+          <input id="q" placeholder="بحث بالاسم أو الواتساب أو الإيميل..." />
+          <select id="filterPlan">
+            <option value="">كل مدد الاشتراك</option>
+            <option value="subscriber">مشترك (30 يوم)</option>
+            <option value="monthly">شهري</option>
+            <option value="quarterly">3 أشهر</option>
+            <option value="yearly">سنوي</option>
+          </select>
+          <select id="filterService">
+            <option value="">كل الباقات</option>
+            <option value="chatgpt">ChatGPT</option>
+            <option value="canva">Canva Pro</option>
+            <option value="capcut">CapCut Pro</option>
+          </select>
+          <select id="filterStatus">
+            <option value="">كل الحالات</option>
+            <option value="paid">مدفوع</option>
+            <option value="unpaid">غير مدفوع</option>
+            <option value="expired">منتهي</option>
+          </select>
+          <button class="btn btnBase" id="clearFilters">مسح</button>
+        </div>
+        <div class="kpis" id="kpis"></div>
+      </div>
+
+      <div class="tableWrap">
+        <table>
+          <thead>
+          <tr>
+            <th>الباقة</th>
+            <th>المدة</th>
+            <th>الاسم</th>
+            <th>الواتساب</th>
+            <th>الإيميل</th>
+            <th>المبلغ</th>
+            <th class="nowrap">البدء</th>
+            <th class="nowrap">الانتهاء</th>
+            <th>الحالة</th>
+            <th>إجراءات</th>
+          </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="note">
+      كل البيانات محفوظة داخل المتصفح (localStorage). إذا مسحت بيانات المتصفح راح تنحذف البيانات.
+    </div>
+  </section>
+
+  <!-- Active TAB -->
+  <section id="tab_active" style="display:none">
+    <div class="cols2">
+      <div class="panel">
+        <div class="panelTop">
+          <div class="filters">
+            <input id="activeQ" placeholder="بحث بالقائمة الفعّالة..." />
+            <select id="activeService">
+              <option value="">كل الباقات</option>
+              <option value="chatgpt">ChatGPT</option>
+              <option value="canva">Canva Pro</option>
+              <option value="capcut">CapCut Pro</option>
+            </select>
+            <select id="activePlan">
+              <option value="">كل المدد</option>
+              <option value="subscriber">30 يوم</option>
+              <option value="monthly">شهري</option>
+              <option value="quarterly">3 أشهر</option>
+              <option value="yearly">سنوي</option>
+            </select>
+            <button class="btn btnBase" id="activeClear">مسح</button>
+          </div>
+          <div class="kpis" id="activeKpi"></div>
+        </div>
+        <div class="list" id="activeList"></div>
+      </div>
+
+      <div class="card" style="height:fit-content">
+        <div class="cardHead">
+          <div>
+            <h2>ملاحظة</h2>
+            <div class="meta">هنا فقط المشتركين غير المنتهين (فعّالين)</div>
+          </div>
+          <div class="tag">Live</div>
+        </div>
+        <div class="cardBody">
+          <div class="note">
+            ✅ هذه القائمة تعرض: <b>الفعّالين فقط</b> حسب تاريخ الانتهاء.<br>
+            تقدر تضغط زر <b>واتساب</b> بسرعة لكل زبون.<br><br>
+            إذا تريد تشوف الكل ارجع لتبويب <b>الاشتراكات</b>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Book TAB -->
+  <section id="tab_book" style="display:none">
+    <div class="cols2">
+      <div class="card" style="height:fit-content">
+        <div class="cardHead">
+          <div>
+            <h2>إضافة اسم (دفتر المكاتبة)</h2>
+            <div class="meta">قائمة منفصلة للمراسلة بدون اشتراك</div>
+          </div>
+          <div class="tag tagStar">⭐</div>
+        </div>
+        <div class="cardBody">
+          <label>الاسم</label>
+          <input id="bk_name" placeholder="اسم الشخص" />
+          <label>رقم الواتساب</label>
+          <input id="bk_phone" placeholder="077xxxxxxx أو 9647xxxxxxx" />
+          <label>ملاحظة (اختياري)</label>
+          <input id="bk_note" placeholder="مثلاً: زبون محتمل / يحتاج تذكير..." />
+          <div class="cardFoot">
+            <button class="btn btnPrimary" id="bk_add">➕ إضافة</button>
+            <button class="btn btnBase" id="bk_clear">🧹 تفريغ</button>
+          </div>
+          <div class="note">
+            هذا الدفتر ينحفظ بالمتصفح أيضاً، وتكدر تراسل أي اسم مباشرة.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panelTop">
+          <div class="filters">
+            <input id="bk_q" placeholder="بحث بالأسماء/الأرقام..." />
+            <button class="btn btnBase" id="bk_q_clear">مسح</button>
+          </div>
+          <div class="kpis" id="bk_kpi"></div>
+        </div>
+        <div class="list" id="bk_list"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div id="toastMsg"></div>
+  <small id="toastSub"></small>
+</div>
+
+<!-- Modal -->
+<div class="backdrop" id="backdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modalHead">
+      <h3 id="modalTitle">الإعدادات</h3>
+      <button class="btn btnBase" id="modalClose">إغلاق</button>
+    </div>
+    <div class="modalBody" id="modalBody"></div>
+    <div class="modalFoot" id="modalFoot"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ========= متجر CD معلومات ثابتة =========
+  const SHOP_NAME = "متجر CD";
+  const SHOP_IG = "8j_37";
+  const SHOP_WHATSAPP = "07728257333";
+  const CURRENCY = "دينار";
+
+  // ========= Logo Data URI (اختياري) =========
+  const LOGO_DATA_URI = ""; // data:image/png;base64,...
+
+  // ========= أنواع المدد =========
+  const PLANS = {
+    subscriber: { label: "مشترك (30 يوم)", days: 30, fields: "lite", tag: "⭐" },
+    monthly:    { label: "شهري", months: 1, fields: "full", tag: "اشتراك" },
+    quarterly:  { label: "3 أشهر", months: 3, fields: "full", tag: "اشتراك" },
+    yearly:     { label: "سنوي", years: 1, fields: "full", tag: "اشتراك" },
+  };
+
+  // ========= أنواع الباقات =========
+  const SERVICES = {
+    chatgpt: { label: "ChatGPT" },
+    canva:  { label: "Canva Pro" },
+    capcut: { label: "CapCut Pro" },
+  };
+
+  // ========= Storage keys =========
+  const KEY_DATA = "cd_subscriptions_v6";
+  const KEY_LOGO = "cd_logo_data_uri_v3";
+  const KEY_BOOK = "cd_namebook_v1";
+
+  // ========= DOM =========
+  const cardsEl = document.getElementById("cards");
+  const rowsEl = document.getElementById("rows");
+
+  const qEl = document.getElementById("q");
+  const filterPlanEl = document.getElementById("filterPlan");
+  const filterServiceEl = document.getElementById("filterService");
+  const filterStatusEl = document.getElementById("filterStatus");
+  const kpisEl = document.getElementById("kpis");
+
+  const toastEl = document.getElementById("toast");
+  const toastMsgEl = document.getElementById("toastMsg");
+  const toastSubEl = document.getElementById("toastSub");
+  const saveStateEl = document.getElementById("saveState");
+
+  const backdrop = document.getElementById("backdrop");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalBody = document.getElementById("modalBody");
+  const modalFoot = document.getElementById("modalFoot");
+  const modalClose = document.getElementById("modalClose");
+
+  // Active tab
+  const activeListEl = document.getElementById("activeList");
+  const activeQEl = document.getElementById("activeQ");
+  const activeServiceEl = document.getElementById("activeService");
+  const activePlanEl = document.getElementById("activePlan");
+  const activeKpiEl = document.getElementById("activeKpi");
+
+  // Book tab
+  const bkName = document.getElementById("bk_name");
+  const bkPhone = document.getElementById("bk_phone");
+  const bkNote = document.getElementById("bk_note");
+  const bkAdd = document.getElementById("bk_add");
+  const bkClear = document.getElementById("bk_clear");
+  const bkQ = document.getElementById("bk_q");
+  const bkQClear = document.getElementById("bk_q_clear");
+  const bkList = document.getElementById("bk_list");
+  const bkKpi = document.getElementById("bk_kpi");
+
+  // ========= Helpers =========
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const toISODate = (d) => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+  const todayISO = () => toISODate(new Date());
+
+  function parseISODate(s){
+    const [y,m,dd] = String(s).split("-").map(Number);
+    return new Date(y, m-1, dd, 12, 0, 0);
+  }
+  function addDays(date, days){
+    const d = new Date(date);
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+  function addMonths(date, months){
+    const d = new Date(date);
+    const day = d.getDate();
+    d.setMonth(d.getMonth() + months);
+    if (d.getDate() < day) d.setDate(0);
+    return d;
+  }
+  function addYears(date, years){
+    const d = new Date(date);
+    d.setFullYear(d.getFullYear() + years);
+    return d;
+  }
+  function computeEndDate(startISO, planKey){
+    const start = parseISODate(startISO);
+    const plan = PLANS[planKey];
+    if (!plan) return startISO;
+    if (plan.days) return toISODate(addDays(start, plan.days));
+    if (plan.months) return toISODate(addMonths(start, plan.months));
+    if (plan.years) return toISODate(addYears(start, plan.years));
+    return startISO;
+  }
+
+  function esc(str){
+    return String(str ?? "")
+      .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+  }
+
+  function toast(msg, sub=""){
+    toastMsgEl.textContent = msg;
+    toastSubEl.textContent = sub;
+    toastEl.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>toastEl.classList.remove("show"), 2400);
+  }
+
+  function setSavingState(isSaving){
+    saveStateEl.textContent = isSaving ? "⏳ جاري الحفظ..." : "✅ محفوظ";
+    saveStateEl.style.opacity = isSaving ? ".85" : "1";
+  }
+
+  function planLabel(k){ return PLANS[k]?.label || k; }
+  function serviceLabel(k){ return SERVICES[k]?.label || k; }
+
+  // ========= Phone normalize for WhatsApp =========
+  function normalizePhone(raw){
+    let s = String(raw || "").trim();
+    s = s.replace(/[^\d+]/g, "");
+    if (s.startsWith("+")) s = s.slice(1);
+    if (s.startsWith("0")) s = "964" + s.slice(1);
+    else if (s.startsWith("7") && !s.startsWith("964")) s = "964" + s;
+    return s;
+  }
+
+  // ========= localStorage =========
+  function loadData(){
+    try { return JSON.parse(localStorage.getItem(KEY_DATA) || "[]"); }
+    catch { return []; }
+  }
+  function saveData(list){
+    setSavingState(true);
+    localStorage.setItem(KEY_DATA, JSON.stringify(list));
+    setTimeout(()=>setSavingState(false), 160);
+  }
+
+  function loadBook(){
+    try { return JSON.parse(localStorage.getItem(KEY_BOOK) || "[]"); }
+    catch { return []; }
+  }
+  function saveBook(list){
+    setSavingState(true);
+    localStorage.setItem(KEY_BOOK, JSON.stringify(list));
+    setTimeout(()=>setSavingState(false), 160);
+  }
+
+  function loadLogo(){
+    return localStorage.getItem(KEY_LOGO) || LOGO_DATA_URI || "";
+  }
+  function saveLogo(dataUri){
+    localStorage.setItem(KEY_LOGO, dataUri || "");
+    refreshBrandLogo();
+  }
+  function refreshBrandLogo(){
+    const box = document.getElementById("brandLogoBox");
+    const logo = loadLogo();
+    if (logo){
+      box.innerHTML = `<img alt="logo" src="${logo}">`;
+    } else {
+      box.innerHTML = `<span style="font-weight:950;opacity:.8">CD</span>`;
+    }
+  }
+
+  // ========= Status =========
+  function isExpired(item){
+    return item.end ? (parseISODate(item.end) < parseISODate(todayISO())) : false;
+  }
+  function statusChip(item){
+    if (item.end && isExpired(item)) return `<span class="chip chipExp">منتهي ⏳</span>`;
+    if (item.paid === "paid") return `<span class="chip chipOk">مدفوع ✅</span>`;
+    return `<span class="chip chipBad">غير مدفوع ❌</span>`;
+  }
+
+  // ========= WhatsApp =========
+  function buildWaMessage(item){
+    const paidText = item.paid === "paid" ? "مدفوع ✅" : "غير مدفوع ❌";
+    const expText = item.end ? (isExpired(item) ? "منتهي ⏳" : "غير منتهي ✅") : "-";
+    const amountLine = (item.amount && item.amount !== "-") ? (item.amount + " " + CURRENCY) : "-";
+
+    const lines = [
+      `${SHOP_NAME}`,
+      `----------------------`,
+      `اسم الزبون: ${item.name}`,
+      `الباقة: ${serviceLabel(item.service)}`,
+      `المدة: ${planLabel(item.plan)}`,
+      `رقم الهاتف: ${item.phoneRaw || item.phone}`,
+      `تاريخ البدء: ${item.start || "-"}`,
+      `تاريخ الانتهاء: ${item.end || "-"}`,
+      `حالة الاشتراك: ${expText}`,
+      `حالة الدفع: ${paidText}`,
+      `المبلغ: ${amountLine}`,
+      `----------------------`,
+      `Instagram: ${SHOP_IG}`,
+      `WhatsApp المتجر: ${SHOP_WHATSAPP}`
+    ];
+    return lines.join("\n");
+  }
+
+  function openWhatsApp(phoneRaw, message){
+    const phone = normalizePhone(phoneRaw);
+    if (!/^\d{10,15}$/.test(phone)) return toast("رقم الواتساب غير صالح");
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    window.open(url, "_blank");
+  }
+
+  // ========= Export card template =========
+  function buildExportCard(item){
+    const logo = loadLogo();
+    const paidText = item.paid === "paid" ? "مدفوع" : "غير مدفوع";
+    const paidBg = item.paid === "paid" ? "#e9f9ee" : "#ffe9ee";
+    const paidColor = item.paid === "paid" ? "#0b6b2b" : "#8a0a2a";
+
+    const expired = item.end ? isExpired(item) : false;
+    const expText = item.end ? (expired ? "منتهي" : "غير منتهي") : "-";
+    const expBg = item.end ? (expired ? "#fff4d6" : "#e9f9ee") : "#f1f5f9";
+    const expColor = item.end ? (expired ? "#7a5600" : "#0b6b2b") : "#334155";
+
+    const amountLine = (item.amount && item.amount !== "-") ? `${item.amount} ${CURRENCY}` : "-";
+
+    const wrap = document.createElement("div");
+    wrap.style.width = "560px";
+    wrap.style.padding = "16px";
+    wrap.style.background = "#fff";
+    wrap.style.border = "2px solid #111827";
+    wrap.style.borderRadius = "20px";
+    wrap.style.fontFamily = '"Cairo", Tahoma, Arial';
+    wrap.style.direction = "rtl";
+    wrap.style.position = "fixed";
+    wrap.style.left = "-9999px";
+    wrap.style.top = "0";
+
+    wrap.innerHTML = `
+      <div style="display:flex;gap:12px;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:12px;align-items:center">
+          ${logo ? `<div style="width:72px;height:72px;border:1px solid #e5e7eb;border-radius:18px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center">
+                      <img src="${logo}" style="width:100%;height:100%;object-fit:contain"/>
+                    </div>` : `<div style="width:72px;height:72px;border:1px dashed #cbd5e1;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:950">CD</div>`}
+          <div>
+            <div style="font-size:22px;font-weight:950">${SHOP_NAME}</div>
+            <div style="font-weight:950;color:#0f172a;margin-top:2px">بطاقة اشتراك الزبون</div>
+            <div style="font-size:12px;color:#64748b;margin-top:2px">Instagram: ${SHOP_IG} • WhatsApp: ${SHOP_WHATSAPP}</div>
+          </div>
+        </div>
+        <div style="text-align:left">
+          <div style="font-size:12px;color:#64748b">تاريخ الإصدار</div>
+          <div style="font-weight:950">${new Date().toLocaleDateString('ar-IQ')}</div>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid #e5e7eb;margin:12px 0">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;line-height:1.95">
+        <div><b>الاسم:</b> ${esc(item.name)}</div>
+        <div><b>الباقة:</b> ${esc(serviceLabel(item.service))}</div>
+        <div><b>المدة:</b> ${esc(planLabel(item.plan))}</div>
+        <div><b>الواتساب:</b> ${esc(item.phoneRaw || item.phone)}</div>
+        <div><b>الإيميل:</b> ${esc(item.email || "-")}</div>
+        <div><b>المبلغ:</b> ${esc(amountLine)}</div>
+        <div><b>تاريخ البدء:</b> ${esc(item.start || "-")}</div>
+        <div><b>تاريخ الانتهاء:</b> ${esc(item.end || "-")}</div>
+        <div><b>حالة الاشتراك:</b>
+          <span style="display:inline-block;padding:5px 11px;border-radius:999px;font-weight:950;background:${expBg};color:${expColor}">${esc(expText)}</span>
+        </div>
+        <div><b>حالة الدفع:</b>
+          <span style="display:inline-block;padding:5px 11px;border-radius:999px;font-weight:950;background:${paidBg};color:${paidColor}">${esc(paidText)}</span>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #e5e7eb;font-size:12px;color:#64748b">
+        هذه البطاقة صادرة من ${SHOP_NAME}. لأي استفسار: ${SHOP_WHATSAPP}
+      </div>
+    `;
+    return wrap;
+  }
+
+  async function exportImage(item){
+    const card = buildExportCard(item);
+    document.body.appendChild(card);
+    try{
+      const canvas = await html2canvas(card, { scale: 2, backgroundColor: "#ffffff" });
+      const a = document.createElement("a");
+      a.download = `${SHOP_NAME}_${item.name}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+      toast("تم تصدير الصورة ✅");
+    } catch (e){
+      console.error(e);
+      toast("صار خطأ بتصدير الصورة");
+    } finally {
+      card.remove();
+    }
+  }
+
+  function exportPDF(item){
+    const logo = loadLogo();
+    const paidText = item.paid === "paid" ? "مدفوع ✅" : "غير مدفوع ❌";
+    const expired = item.end ? isExpired(item) : false;
+    const expText = item.end ? (expired ? "منتهي ⏳" : "غير منتهي ✅") : "-";
+    const amountLine = (item.amount && item.amount !== "-") ? (item.amount + " " + CURRENCY) : "-";
+
+    const w = window.open("", "_blank", "width=900,height=900");
+    if (!w) return toast("فعّل Pop-ups حتى يشتغل PDF");
+
+    w.document.open();
+    w.document.write(`
+      <!doctype html>
+      <html lang="ar" dir="rtl">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>${SHOP_NAME} - PDF</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+        <style>
+          body{font-family:"Cairo",Tahoma,Arial;margin:24px;color:#111}
+          .box{border:2px solid #111827;border-radius:20px;padding:16px}
+          .top{display:flex;gap:12px;align-items:center;justify-content:space-between}
+          .logo{width:76px;height:76px;border:1px solid #e5e7eb;border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
+          .logo img{width:100%;height:100%;object-fit:contain}
+          .muted{color:#64748b;font-size:12px}
+          hr{border:none;border-top:1px solid #e5e7eb;margin:12px 0}
+          .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;line-height:1.95}
+          .chip{display:inline-block;padding:5px 11px;border-radius:999px;font-weight:950}
+          .g{background:#e9f9ee;color:#0b6b2b}
+          .r{background:#ffe9ee;color:#8a0a2a}
+          .y{background:#fff4d6;color:#7a5600}
+          @media print {.note{display:none}}
+        </style>
+      </head>
+      <body>
+        <div class="box">
+          <div class="top">
+            <div style="display:flex;gap:12px;align-items:center">
+              ${logo ? `<div class="logo"><img src="${logo}"></div>` : `<div class="logo" style="border-style:dashed;color:#64748b;font-weight:950">CD</div>`}
+              <div>
+                <div style="font-size:22px;font-weight:950">${SHOP_NAME}</div>
+                <div style="font-weight:950;margin-top:2px">بطاقة اشتراك الزبون</div>
+                <div class="muted">Instagram: ${SHOP_IG} • WhatsApp: ${SHOP_WHATSAPP}</div>
+              </div>
+            </div>
+            <div style="text-align:left">
+              <div class="muted">تاريخ الإصدار</div>
+              <div style="font-weight:950">${new Date().toLocaleDateString('ar-IQ')}</div>
+            </div>
+          </div>
+
+          <hr>
+
+          <div class="grid">
+            <div><b>الاسم:</b> ${esc(item.name)}</div>
+            <div><b>الباقة:</b> ${esc(serviceLabel(item.service))}</div>
+            <div><b>المدة:</b> ${esc(planLabel(item.plan))}</div>
+            <div><b>الواتساب:</b> ${esc(item.phoneRaw || item.phone)}</div>
+            <div><b>الإيميل:</b> ${esc(item.email || "-")}</div>
+            <div><b>المبلغ:</b> ${esc(amountLine)}</div>
+            <div><b>تاريخ البدء:</b> ${esc(item.start || "-")}</div>
+            <div><b>تاريخ الانتهاء:</b> ${esc(item.end || "-")}</div>
+            <div><b>حالة الاشتراك:</b> <span class="chip ${item.end ? (expired ? "y":"g") : ""}">${esc(expText)}</span></div>
+            <div><b>حالة الدفع:</b> <span class="chip ${item.paid==="paid" ? "g":"r"}">${esc(paidText)}</span></div>
+          </div>
+
+          <div class="muted note" style="margin-top:12px">لحفظها PDF: Print → Save as PDF</div>
+        </div>
+
+        <script>window.onload=()=>window.print();<\/script>
+      </body>
+      </html>
+    `);
+    w.document.close();
+  }
+
+  // ========= Tabs =========
+  const tabButtons = Array.from(document.querySelectorAll(".tab"));
+  const tabSubs = document.getElementById("tab_subs");
+  const tabActive = document.getElementById("tab_active");
+  const tabBook = document.getElementById("tab_book");
+
+  function showTab(key){
+    tabButtons.forEach(b => b.classList.toggle("active", b.dataset.tab === key));
+    tabSubs.style.display = (key === "subs") ? "" : "none";
+    tabActive.style.display = (key === "active") ? "" : "none";
+    tabBook.style.display = (key === "book") ? "" : "none";
+    if (key === "active") renderActive();
+    if (key === "book") renderBook();
+  }
+  tabButtons.forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+  // ========= Cards =========
+  function serviceSelectHTML(selected="chatgpt"){
+    return `
+      <select name="service">
+        <option value="chatgpt" ${selected==="chatgpt"?"selected":""}>ChatGPT</option>
+        <option value="canva" ${selected==="canva"?"selected":""}>Canva Pro</option>
+        <option value="capcut" ${selected==="capcut"?"selected":""}>CapCut Pro</option>
+      </select>
+    `;
+  }
+
+  function buildCard(planKey){
+    const plan = PLANS[planKey];
+    const isLite = plan.fields === "lite";
+    const startDefault = todayISO();
+    const endDefault = computeEndDate(startDefault, planKey);
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <div class="cardHead">
+        <div>
+          <h2>${esc(plan.label)}</h2>
+          <div class="meta">اختيار الباقة + إضافة زبون</div>
+        </div>
+        <div class="tag ${planKey==='subscriber' ? 'tagStar' : ''}">${esc(plan.tag || "")}</div>
+      </div>
+
+      <div class="cardBody">
+        <label>الباقة</label>
+        ${serviceSelectHTML("chatgpt")}
+
+        <div class="row">
+          <div>
+            <label>الاسم</label>
+            <input name="name" placeholder="اسم الزبون" />
+          </div>
+          <div>
+            <label>رقم الواتساب/الهاتف</label>
+            <input name="phone" placeholder="077xxxxxxx أو 9647xxxxxxx" />
+          </div>
+        </div>
+
+        ${isLite ? "" : `
+          <label>الإيميل</label>
+          <input name="email" placeholder="name@email.com" />
+
+          <div class="row">
+            <div>
+              <label>المبلغ (${CURRENCY})</label>
+              <input name="amount" type="number" min="0" placeholder="مثال: 5000" />
+            </div>
+            <div>
+              <label>حالة الدفع</label>
+              <select name="paid">
+                <option value="paid">تم الدفع</option>
+                <option value="unpaid">لم يتم دفع</option>
+              </select>
+            </div>
+          </div>
+        `}
+
+        ${isLite ? `
+          <div class="row">
+            <div>
+              <label>حالة الدفع</label>
+              <select name="paid">
+                <option value="paid">تم الدفع</option>
+                <option value="unpaid">لم يتم دفع</option>
+              </select>
+            </div>
+            <div></div>
+          </div>
+        ` : ""}
+
+        <div class="row">
+          <div>
+            <label>تاريخ البدء</label>
+            <input type="date" name="start" value="${startDefault}" />
+          </div>
+          <div>
+            <label>تاريخ الانتهاء (تلقائي)</label>
+            <input type="date" name="end" value="${endDefault}" disabled />
+          </div>
+        </div>
+
+        <div class="cardFoot">
+          <button class="btn btnPrimary" data-action="add">➕ إضافة</button>
+          <button class="btn btnBase" data-action="clear">🧹 تفريغ</button>
+        </div>
+      </div>
+    `;
+
+    const startEl = card.querySelector('input[name="start"]');
+    const endEl = card.querySelector('input[name="end"]');
+
+    startEl.addEventListener("change", () => {
+      const v = startEl.value || todayISO();
+      endEl.value = computeEndDate(v, planKey);
+    });
+
+    card.querySelector('[data-action="clear"]').addEventListener("click", () => {
+      card.querySelector('select[name="service"]').value = "chatgpt";
+      card.querySelector('input[name="name"]').value = "";
+      card.querySelector('input[name="phone"]').value = "";
+      const email = card.querySelector('input[name="email"]');
+      const amount = card.querySelector('input[name="amount"]');
+      if (email) email.value = "";
+      if (amount) amount.value = "";
+      card.querySelector('select[name="paid"]').value = "paid";
+      startEl.value = todayISO();
+      endEl.value = computeEndDate(startEl.value, planKey);
+    });
+
+    card.querySelector('[data-action="add"]').addEventListener("click", () => {
+      const service = card.querySelector('select[name="service"]').value;
+      const name = (card.querySelector('input[name="name"]').value || "").trim();
+      const phoneRaw = (card.querySelector('input[name="phone"]').value || "").trim();
+      const paid = card.querySelector('select[name="paid"]').value;
+      const start = startEl.value || todayISO();
+      const end = computeEndDate(start, planKey);
+
+      const emailEl = card.querySelector('input[name="email"]');
+      const amountEl = card.querySelector('input[name="amount"]');
+      const email = emailEl ? (emailEl.value || "").trim() : "-";
+      const amount = amountEl ? (amountEl.value || "").trim() : "-";
+
+      if (!service || !SERVICES[service]) return toast("اختر الباقة");
+      if (!name) return toast("اكتب اسم الزبون");
+      if (!phoneRaw) return toast("اكتب رقم الواتساب");
+      const phone = normalizePhone(phoneRaw);
+      if (!/^\d{10,15}$/.test(phone)) return toast("رقم الواتساب غير صحيح");
+
+      if (plan.fields === "full") {
+        if (!email || email === "-") return toast("اكتب الإيميل");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast("الإيميل غير صحيح");
+        if (!amount || amount === "-") return toast("اكتب المبلغ");
+        if (Number(amount) < 0) return toast("المبلغ غير صحيح");
+      }
+
+      const item = {
+        id: crypto.randomUUID(),
+        service,
+        plan: planKey,
+        name,
+        phone, phoneRaw,
+        email: plan.fields === "full" ? email : "-",
+        amount: plan.fields === "full" ? amount : "-",
+        currency: plan.fields === "full" ? CURRENCY : "-",
+        start,
+        end,
+        paid,
+        createdAt: new Date().toISOString()
+      };
+
+      const list = loadData();
+      list.unshift(item);
+      saveData(list);
+      card.querySelector('[data-action="clear"]').click();
+      render();
+      toast("تمت الإضافة ✅", `${item.name} • ${serviceLabel(item.service)} • ${planLabel(item.plan)}`);
+    });
+
+    return card;
+  }
+
+  // ========= Filters & Render table =========
+  function matches(item){
+    const q = (qEl.value || "").trim().toLowerCase();
+    const fp = filterPlanEl.value;
+    const fsrv = filterServiceEl.value;
+    const fs = filterStatusEl.value;
+
+    if (fp && item.plan !== fp) return false;
+    if (fsrv && item.service !== fsrv) return false;
+
+    const expired = item.end && isExpired(item);
+    if (fs === "expired" && !expired) return false;
+    if (fs === "paid" && (expired || item.paid !== "paid")) return false;
+    if (fs === "unpaid" && (expired || item.paid !== "unpaid")) return false;
+
+    if (!q) return true;
+    return (
+      String(item.name).toLowerCase().includes(q) ||
+      String(item.phoneRaw).toLowerCase().includes(q) ||
+      String(item.phone).toLowerCase().includes(q) ||
+      String(item.email).toLowerCase().includes(q)
+    );
+  }
+
+  function render(){
+    const all = loadData();
+    const list = all.filter(matches);
+
+    const expiredCount = all.filter(x => x.end && isExpired(x)).length;
+    const paidCount = all.filter(x => !(x.end && isExpired(x)) && x.paid === "paid").length;
+    const unpaidCount = all.filter(x => !(x.end && isExpired(x)) && x.paid === "unpaid").length;
+
+    kpisEl.innerHTML = `
+      <span>الإجمالي: <b>${all.length}</b></span>
+      <span>• مدفوع: <b>${paidCount}</b></span>
+      <span>• غير مدفوع: <b>${unpaidCount}</b></span>
+      <span>• منتهي: <b>${expiredCount}</b></span>
+    `;
+
+    rowsEl.innerHTML = list.map(item => `
+      <tr>
+        <td>${esc(serviceLabel(item.service))}</td>
+        <td>${esc(planLabel(item.plan))}</td>
+        <td>${esc(item.name)}</td>
+        <td class="nowrap">${esc(item.phoneRaw || item.phone)}</td>
+        <td>${esc(item.email || "-")}</td>
+        <td class="nowrap">${esc(item.amount || "-")}${(item.amount && item.amount !== "-" ? " " + esc(CURRENCY) : "")}</td>
+        <td class="nowrap">${esc(item.start || "-")}</td>
+        <td class="nowrap">${esc(item.end || "-")}</td>
+        <td>${statusChip(item)}</td>
+        <td>
+          <div class="cellActions">
+            <button class="btn btnBase btnMini" data-action="img" data-id="${item.id}">🖼️ صورة</button>
+            <button class="btn btnBase btnMini" data-action="pdf" data-id="${item.id}">📄 PDF</button>
+            <button class="btn btnBase btnMini" data-action="wa" data-id="${item.id}">🟢 واتساب</button>
+            <button class="btn btnOk btnMini" data-action="paid" data-id="${item.id}">تم الدفع</button>
+            <button class="btn btnBad btnMini" data-action="unpaid" data-id="${item.id}">لم يتم دفع</button>
+            <button class="btn btnBase btnMini" data-action="edit" data-id="${item.id}">✏️ تعديل</button>
+            <button class="btn btnDanger btnMini" data-action="del" data-id="${item.id}">حذف</button>
+          </div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="10" style="color:var(--muted);padding:18px">ماكو بيانات.</td></tr>`;
+
+    // Also refresh active list if user is on that tab
+    renderActive(false);
+  }
+
+  // ========= Active list =========
+  function activeMatches(item){
+    if (item.end && isExpired(item)) return false; // only active
+    const q = (activeQEl.value || "").trim().toLowerCase();
+    const fs = activeServiceEl.value;
+    const fp = activePlanEl.value;
+
+    if (fs && item.service !== fs) return false;
+    if (fp && item.plan !== fp) return false;
+
+    if (!q) return true;
+    return (
+      String(item.name).toLowerCase().includes(q) ||
+      String(item.phoneRaw).toLowerCase().includes(q) ||
+      String(item.phone).toLowerCase().includes(q)
+    );
+  }
+
+  function initials(name){
+    const s = String(name||"").trim();
+    if (!s) return "C";
+    const parts = s.split(/\s+/).filter(Boolean);
+    const a = parts[0]?.[0] || "C";
+    const b = parts[1]?.[0] || "";
+    return (a + b).toUpperCase();
+  }
+
+  function renderActive(forceIfHidden=true){
+    // if tab not visible and not forced, skip
+    const visible = document.getElementById("tab_active").style.display !== "none";
+    if (!visible && forceIfHidden === false) return;
+
+    const all = loadData();
+    const act = all.filter(activeMatches);
+    const totalActive = all.filter(x => !(x.end && isExpired(x))).length;
+
+    activeKpiEl.innerHTML = `<span>الفعّالين: <b>${totalActive}</b></span> <span>• نتيجة: <b>${act.length}</b></span>`;
+
+    activeListEl.innerHTML = act.map(item => {
+      const leftMeta = `
+        <div class="meta">
+          <div>الباقة: <b>${esc(serviceLabel(item.service))}</b> • المدة: <b>${esc(planLabel(item.plan))}</b></div>
+          <div>ينتهي: <b>${esc(item.end || "-")}</b> • الدفع: <b>${item.paid==="paid"?"مدفوع":"غير مدفوع"}</b></div>
+          <div class="small">واتساب: ${esc(item.phoneRaw || item.phone)}</div>
+        </div>
+      `;
+      return `
+        <div class="item">
+          <div class="left">
+            <div class="avatar">${esc(initials(item.name))}</div>
+            <div>
+              <div class="name">${esc(item.name)}</div>
+              ${leftMeta}
+            </div>
+          </div>
+          <div class="right">
+            <button class="btn btnBase btnMini" data-a="wa" data-id="${item.id}">🟢 واتساب</button>
+            <button class="btn btnBase btnMini" data-a="edit" data-id="${item.id}">✏️ تعديل</button>
+          </div>
+        </div>
+      `;
+    }).join("") || `<div class="note" style="padding:12px">ماكو مشتركين فعّالين حالياً حسب الفلاتر.</div>`;
+  }
+
+  activeListEl.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-a]");
+    if (!b) return;
+    const id = b.dataset.id;
+    const list = loadData();
+    const item = list.find(x => x.id === id);
+    if (!item) return;
+    if (b.dataset.a === "wa"){
+      openWhatsApp(item.phoneRaw || item.phone, buildWaMessage(item));
+    } else if (b.dataset.a === "edit"){
+      openEdit(item);
+    }
+  });
+
+  // ========= Modal =========
+  function openModal(title, bodyHTML, footHTML){
+    modalTitle.textContent = title;
+    modalBody.innerHTML = bodyHTML;
+    modalFoot.innerHTML = footHTML;
+    backdrop.classList.add("show");
+  }
+  function closeModal(){
+    backdrop.classList.remove("show");
+    modalBody.innerHTML = "";
+    modalFoot.innerHTML = "";
+  }
+  modalClose.addEventListener("click", closeModal);
+  backdrop.addEventListener("click", (e)=>{ if(e.target === backdrop) closeModal(); });
+
+  // ========= Edit =========
+  function openEdit(item){
+    const isFull = PLANS[item.plan]?.fields === "full";
+
+    const body = `
+      <div class="row">
+        <div>
+          <label>الباقة</label>
+          <select id="ed_service">
+            <option value="chatgpt" ${item.service==="chatgpt"?"selected":""}>ChatGPT</option>
+            <option value="canva" ${item.service==="canva"?"selected":""}>Canva Pro</option>
+            <option value="capcut" ${item.service==="capcut"?"selected":""}>CapCut Pro</option>
+          </select>
+        </div>
+        <div>
+          <label>المدة (تقدر تغيّر بين: 30 يوم/شهري/3 أشهر/سنوي)</label>
+          <select id="ed_plan">
+            <option value="subscriber" ${item.plan==="subscriber"?"selected":""}>مشترك (30 يوم)</option>
+            <option value="monthly" ${item.plan==="monthly"?"selected":""}>شهري</option>
+            <option value="quarterly" ${item.plan==="quarterly"?"selected":""}>3 أشهر</option>
+            <option value="yearly" ${item.plan==="yearly"?"selected":""}>سنوي</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>الاسم</label>
+          <input id="ed_name" value="${esc(item.name)}">
+        </div>
+        <div>
+          <label>الواتساب</label>
+          <input id="ed_phone" value="${esc(item.phoneRaw || item.phone)}">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>حالة الدفع</label>
+          <select id="ed_paid">
+            <option value="paid" ${item.paid==="paid"?"selected":""}>تم الدفع</option>
+            <option value="unpaid" ${item.paid==="unpaid"?"selected":""}>لم يتم دفع</option>
+          </select>
+        </div>
+        <div></div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>تاريخ البدء</label>
+          <input id="ed_start" type="date" value="${esc(item.start)}">
+          <div class="note">تغيير (المدة/البدء) يحدّث الانتهاء تلقائياً.</div>
+        </div>
+        <div>
+          <label>تاريخ الانتهاء</label>
+          <input id="ed_end" type="date" value="${esc(item.end)}" disabled>
+        </div>
+      </div>
+
+      <div class="note" id="ed_hint"></div>
+
+      <div class="row">
+        <div>
+          <label>الإيميل (للاشتراكات المدفوعة فقط)</label>
+          <input id="ed_email" value="${esc(item.email || "-")}">
+        </div>
+        <div>
+          <label>المبلغ (${CURRENCY}) (للاشتراكات المدفوعة فقط)</label>
+          <input id="ed_amount" type="number" min="0" value="${esc(item.amount || "-")}">
+        </div>
+      </div>
+      <div class="note">ملاحظة: إذا اخترت "مشترك (30 يوم)" سيتم إخفاء (الإيميل/المبلغ) تلقائياً وحفظها "-".</div>
+    `;
+
+    const foot = `
+      <button class="btn btnPrimary" id="ed_save">حفظ</button>
+      <button class="btn btnBase" id="ed_cancel">إلغاء</button>
+    `;
+
+    openModal("تعديل الزبون", body, foot);
+
+    const planEl = document.getElementById("ed_plan");
+    const startEl = document.getElementById("ed_start");
+    const endEl = document.getElementById("ed_end");
+    const hintEl = document.getElementById("ed_hint");
+    const emailEl = document.getElementById("ed_email");
+    const amountEl = document.getElementById("ed_amount");
+
+    function syncFieldsByPlan(){
+      const p = planEl.value;
+      const isFullNow = PLANS[p]?.fields === "full";
+      emailEl.disabled = !isFullNow;
+      amountEl.disabled = !isFullNow;
+      emailEl.style.opacity = isFullNow ? "1" : ".6";
+      amountEl.style.opacity = isFullNow ? "1" : ".6";
+      hintEl.textContent = isFullNow
+        ? "هذه المدة تحتاج إيميل + مبلغ."
+        : "مشترك 30 يوم: لا يحتاج إيميل/مبلغ.";
+      // recompute end
+      const v = startEl.value || todayISO();
+      endEl.value = computeEndDate(v, p);
+    }
+
+    planEl.addEventListener("change", syncFieldsByPlan);
+    startEl.addEventListener("change", syncFieldsByPlan);
+    syncFieldsByPlan();
+
+    document.getElementById("ed_cancel").onclick = closeModal;
+
+    document.getElementById("ed_save").onclick = () => {
+      const service = document.getElementById("ed_service").value;
+      const plan = planEl.value;
+      const name = (document.getElementById("
